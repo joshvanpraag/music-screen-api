@@ -9,6 +9,9 @@
 set -euo pipefail
 
 PI="${PI:-pi@192.168.68.61}"   # the IP, not sonos-display.local: .local often fails to resolve on the PC
+KEY="$HOME/.ssh/id_ed25519_sonos"   # the PC's key for the Pi (pi-setup/files/authorized_keys)
+SCP=(scp -q -o BatchMode=yes -o ConnectTimeout=10)
+[[ -f "$KEY" ]] && SCP+=(-i "$KEY")
 DEST="$HOME/sonos-display-backup"
 mkdir -p "$DEST"
 
@@ -20,7 +23,7 @@ for f in \
   skylight/multi-sport-settings.json \
   skylight/prompts.json; do
   mkdir -p "$DEST/$(dirname "$f")"
-  if scp -q "$PI:$f" "$DEST/$f"; then echo "saved  $f"; else echo "MISSING $f"; fi
+  if "${SCP[@]}" "$PI:$f" "$DEST/$f"; then echo "saved  $f"; else echo "MISSING $f"; fi
 done
 
 echo "Backup in $DEST ($(date +%Y-%m-%d))"
