@@ -120,8 +120,11 @@ if $WITH_SKYLIGHT; then
       exit 3
     fi
   fi
+  # The Pi runs the "live" branch: only what Josh approved with "live" (skylight's tools/ship-live.sh).
+  (cd "$SKYLIGHT_DIR" && git fetch -q origin live && git checkout -q -B live origin/live)
   (cd "$SKYLIGHT_DIR" && npm install --no-audit --no-fund)
-  for f in immich-settings.json prompts.json; do
+  # secrets.json holds skylight's keys, the Paprika login, Wi-Fi and calendar links: no secrets.json, no calendars.
+  for f in secrets.json immich-settings.json multi-sport-settings.json prompts.json; do
     if [[ ! -f "$SKYLIGHT_DIR/$f" && -f "$BACKUP_DIR/skylight/$f" ]]; then
       cp "$BACKUP_DIR/skylight/$f" "$SKYLIGHT_DIR/$f" && echo "Restored $f from $BACKUP_DIR."
     fi

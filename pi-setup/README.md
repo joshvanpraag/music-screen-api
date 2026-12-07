@@ -98,15 +98,19 @@ Then tell Josh it's done, mention anything that failed, and ask him to glance at
 
 ## Backups
 
-Four files can't go in git because they hold keys. The rebuild restores them from
-`~/sonos-display-backup/` on Josh's PC:
+These files can't go in git because they hold keys or settings changed on the Pi. The rebuild
+restores them from `~/sonos-display-backup/` on Josh's PC:
 
 | File on the Pi | Holds |
 |---|---|
 | `~/music-screen-api/sonos_settings.py` | Spotify client ID and secret |
 | `~/node-sonos-http-api/siriusxm-login.json` | SiriusXM username and password (optional, see "SiriusXM song data") |
-| `~/skylight/immich-settings.json` | skylight's Immich settings |
+| `~/skylight/secrets.json` | skylight's keys (Immich, CTA), Paprika login, guest Wi-Fi, private calendar links. Without it the calendars, photos, trains, meals and Wi-Fi QR are blank |
+| `~/skylight/immich-settings.json` | skylight's photo settings (set in its admin page) |
+| `~/skylight/multi-sport-settings.json` | skylight's Chicago team toggles (only exists once one was changed) |
 | `~/skylight/prompts.json` | skylight's prompts |
+
+The Pi's skylight copy follows the `live` branch, not `main`: see skylight's `CLAUDE.md`.
 
 **Re-run the backup after changing any of them.** From the PC, in this repo:
 ```bash

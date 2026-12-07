@@ -8,14 +8,16 @@
 
 set -euo pipefail
 
-PI="${PI:-pi@sonos-display.local}"
+PI="${PI:-pi@192.168.68.61}"   # the IP, not sonos-display.local: .local often fails to resolve on the PC
 DEST="$HOME/sonos-display-backup"
 mkdir -p "$DEST"
 
 for f in \
   music-screen-api/sonos_settings.py \
   node-sonos-http-api/siriusxm-login.json \
+  skylight/secrets.json \
   skylight/immich-settings.json \
+  skylight/multi-sport-settings.json \
   skylight/prompts.json; do
   mkdir -p "$DEST/$(dirname "$f")"
   if scp -q "$PI:$f" "$DEST/$f"; then echo "saved  $f"; else echo "MISSING $f"; fi
