@@ -15,6 +15,11 @@ SCP=(scp -q -o BatchMode=yes -o ConnectTimeout=10)
 DEST="$HOME/sonos-display-backup"
 mkdir -p "$DEST"
 
+# Files that may rightly not exist on the Pi (see the README's table): skipped quietly when missing.
+#   siriusxm-login.json: only if SiriusXM song data is set up.
+#   multi-sport-settings.json: only once a Chicago team toggle was changed (skylight uses defaults without it).
+OPTIONAL=" node-sonos-http-api/siriusxm-login.json skylight/multi-sport-settings.json "
+
 for f in \
   music-screen-api/sonos_settings.py \
   node-sonos-http-api/siriusxm-login.json \
@@ -23,7 +28,9 @@ for f in \
   skylight/multi-sport-settings.json \
   skylight/prompts.json; do
   mkdir -p "$DEST/$(dirname "$f")"
-  if "${SCP[@]}" "$PI:$f" "$DEST/$f"; then echo "saved  $f"; else echo "MISSING $f"; fi
+  if [[ "$OPTIONAL" == *" $f "* ]]; then
+    if "${SCP[@]}" "$PI:$f" "$DEST/$f" 2>/dev/null; then echo "saved  $f"; else echo "none   $f (optional, not on the Pi)"; fi
+  elif "${SCP[@]}" "$PI:$f" "$DEST/$f"; then echo "saved  $f"; else echo "MISSING $f"; fi
 done
 
 echo "Backup in $DEST ($(date +%Y-%m-%d))"
