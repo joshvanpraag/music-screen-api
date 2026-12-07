@@ -156,6 +156,12 @@ sudo install -m 644 "$FILES/logrotate-pi-home-logs" /etc/logrotate.d/pi-home-log
 step "Pi stability fixes"
 # Wi-Fi power-save makes the Pi 3 A+ drop off the network until power-cycled.
 sudo install -m 644 "$FILES/wifi-powersave-off.conf" /etc/NetworkManager/conf.d/wifi-powersave-off.conf
+# 2.4 GHz only: 5 GHz is weak where the Pi sits (Oct 3). The Deco app must also be set to 2.4 GHz for
+# this Pi, or the Deco steers it back to 5 GHz (README table). Applies at the next reconnect or reboot,
+# so this step never drops the connection the script is running over.
+WIFI_CONN=$(nmcli -t -f NAME,TYPE connection show --active | awk -F: '$2=="802-11-wireless"{print $1; exit}')
+if [[ -n "$WIFI_CONN" ]]; then sudo nmcli connection modify "$WIFI_CONN" 802-11-wireless.band bg
+else echo "!! No active Wi-Fi connection: set the 2.4 GHz band by hand (README, 'What the script sets up')."; fi
 # Announce the Pi's address every minute, so other devices don't lose track of it (Nov 16 outage).
 sudo apt-get install -y -q iputils-arping
 sudo install -m 644 "$FILES/cron-announce-ip" /etc/cron.d/announce-ip
